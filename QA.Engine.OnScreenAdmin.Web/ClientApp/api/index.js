@@ -3,7 +3,7 @@ import qs from 'qs';
 import * as Cookies from 'js-cookie';
 
 const siteId = window.siteId;
-const baseUrl = window.onScreenAdminBaseUrl;
+const baseUrl = 'https://onscreen.widget-platform.dev.qsupport.ru';
 const customerCode = window.customerCode;
 const axiosConfig = {
   baseURL: `${baseUrl}/api`,

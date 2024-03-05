@@ -7,7 +7,7 @@ import {
   TREE_DATA_UPDATE_REQUESTED,
   UPDATE_COMPONENTS, UPDATE_TREE_DATA,
 } from '../actions/componentTree/actionTypes';
-import buildFlatList from '../utils/buildFlatList';
+import buildFlatList from '../utils/buildFlat/buildFlatList';
 import {
   componentsListUpdated,
   requestComponentsListUpdate,

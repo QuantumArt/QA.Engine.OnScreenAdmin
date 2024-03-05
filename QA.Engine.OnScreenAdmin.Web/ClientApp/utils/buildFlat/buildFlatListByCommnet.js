@@ -1,6 +1,5 @@
 import _ from 'lodash';
-// import { getSubtreeState } from './componentTreeStateStorage';
-import { ELEMENT_TYPE } from '../constants/elementTypes';
+import { ELEMENT_TYPE } from '../../constants/elementTypes';
 
 /** @namespace window.startPageId */
 
@@ -271,7 +270,7 @@ function getCords(node, el) {
 }
 
 
-export default function buildFlatList() {
+export default function buildFlatListByCommnet() {
   const list = [];
   const hashMap = {};
   const stack = [];
