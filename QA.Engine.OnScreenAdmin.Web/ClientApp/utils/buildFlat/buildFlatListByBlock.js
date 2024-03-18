@@ -55,7 +55,7 @@ const mapProperties = (node, type) => {
       break;
     case ELEMENT_TYPE.ARTICLE:
       propertiesObj.articleId = Number(node.getAttribute('data-id'));
-      propertiesObj.title = node.getAttribute('data-alias');
+      propertiesObj.title = node.getAttribute('data-title');
       propertiesObj.contentId = Number(node.getAttribute('data-contentid'));
       propertiesObj.published = node.getAttribute('data-published');
       break;
@@ -118,33 +118,6 @@ export default function getWidgetBlock() {
       }
       return;
     }
-
-    //   let parentOnScreenId = null;
-    //   if (stack.length !== 0) {
-    //     parentOnScreenId = stack[stack.length - 1].onScreenId;
-    //   }
-    //   const type = getElementType(val);
-    //   const onScreenId = _.uniqueId(type);
-    //   const el = constructElement(
-    //     type,
-    //     val,
-    //     onScreenId,
-    //     parentOnScreenId,
-    //     stack.length + 1
-    //   );
-    //   hashMap[el.onScreenId] = el;
-    //   if (type === "zone") {
-    //     if (el.nestLevel === 1) {
-    //       el.properties.parentAbstractItemId = el.properties.isGlobal
-    //         ? Number(window.startPageId)
-    //         : Number(window.currentPageId);
-    //     } else {
-    //       el.properties.parentAbstractItemId =
-    //         hashMap[el.parentOnScreenId].properties.widgetId;
-    //     }
-    //   }
-    //   el.properties.componentCoords = getCords(node, el);
-    //   stack.push(el);
 
     const type = getElementType(infoType);
     const onScreenId = _.uniqueId(type);
