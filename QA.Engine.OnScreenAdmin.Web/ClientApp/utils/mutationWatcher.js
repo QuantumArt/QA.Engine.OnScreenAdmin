@@ -9,7 +9,6 @@ function MutationWatcher(store) {
   if (targetNode) {
     const config = { attributes: true, childList: true, subtree: true };
     const observer = new MutationObserver((mutationList) => {
-      console.dir(mutationList);
       if (mutationList.some(m => m.target !== targetNode)) {
         store.dispatch(requestComponentsListUpdate());
       }
