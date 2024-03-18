@@ -23,9 +23,7 @@ export default function configureStore() {
   const store = createStore(
     persistedReducer,
     {},
-    composeEnhancers(
-      applyMiddleware(sagaMiddleware),
-    ),
+    composeEnhancers(applyMiddleware(sagaMiddleware)),
   );
   mutationWatcher(store);
 

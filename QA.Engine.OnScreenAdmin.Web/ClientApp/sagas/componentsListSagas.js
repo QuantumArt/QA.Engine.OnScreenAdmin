@@ -1,28 +1,43 @@
-import { all, put, select, takeEvery, takeLatest, debounce } from 'redux-saga/effects';
-import { APP_STARTED, EDIT_WIDGET_ACTIONS, WIDGETS_SCREEN_MODE_ACTIONS } from '../actions/actionTypes';
+import {
+  all,
+  put,
+  select,
+  takeEvery,
+  takeLatest,
+  debounce,
+} from 'redux-saga/effects';
+import {
+  APP_STARTED,
+  EDIT_WIDGET_ACTIONS,
+  WIDGETS_SCREEN_MODE_ACTIONS,
+} from '../actions/actionTypes';
 
 import {
   CHANGE_COMPONENT_TREE_SEARCH_TEXT,
-  COMPONENTS_LIST_UPDATE_REQUESTED, COMPONENTS_LIST_UPDATED, TOGGLE_SHOW_ONLY_WIDGETS,
+  COMPONENTS_LIST_UPDATE_REQUESTED,
+  COMPONENTS_LIST_UPDATED,
+  TOGGLE_SHOW_ONLY_WIDGETS,
   TREE_DATA_UPDATE_REQUESTED,
-  UPDATE_COMPONENTS, UPDATE_TREE_DATA,
+  UPDATE_COMPONENTS,
+  UPDATE_TREE_DATA,
 } from '../actions/componentTree/actionTypes';
-import buildFlatList from '../utils/buildFlatList';
+import buildFlatList from '../utils/buildFlat/buildFlatList';
 import {
   componentsListUpdated,
   requestComponentsListUpdate,
   updateComponents,
   updateTreeData,
-  treeDataUpdated as treeDataUpdatedAction, requestTreeDataUpdate,
+  treeDataUpdated as treeDataUpdatedAction,
+  requestTreeDataUpdate,
 } from '../actions/componentTree/actions';
 import buildTreeData from '../utils/buildTreeData';
 import {
   filteredComponentList,
   getDisabledComponentsSelector,
-  getSearchTextSelector, getShowOnlyWidgetsSelector,
+  getSearchTextSelector,
+  getShowOnlyWidgetsSelector,
 } from '../selectors/componentTree';
 import { allAvailableWidgetsSelector } from '../selectors/availableWidgets';
-
 
 function* appStarted() {
   yield put(requestComponentsListUpdate());
@@ -41,7 +56,6 @@ function* needRebuildTreeData() {
   yield put(requestTreeDataUpdate());
 }
 
-
 function* rebuildTreeData() {
   const searchText = yield select(getSearchTextSelector);
   const componentsList = yield select(filteredComponentList);
@@ -53,7 +67,8 @@ function* rebuildTreeData() {
     disabledComponents,
     searchText !== '',
     availableWidgets,
-    showOnlyWidgets);
+    showOnlyWidgets,
+  );
   yield put(updateTreeData(treeData));
 }
 
@@ -86,21 +101,22 @@ function* watchTreeDataUpdateRequested() {
 }
 
 function* watchNeedRebuildTreeData() {
-  yield takeLatest([
-    COMPONENTS_LIST_UPDATED,
-    'saga/SEARCH_TEXT_CHANGED',
-    EDIT_WIDGET_ACTIONS.MOVE_WIDGET,
-    EDIT_WIDGET_ACTIONS.FINISH_MOVING_WIDGET,
-    TOGGLE_SHOW_ONLY_WIDGETS,
-    WIDGETS_SCREEN_MODE_ACTIONS.AVAILABLE_WIDGETS_INFO_LOADED],
-  needRebuildTreeData,
+  yield takeLatest(
+    [
+      COMPONENTS_LIST_UPDATED,
+      'saga/SEARCH_TEXT_CHANGED',
+      EDIT_WIDGET_ACTIONS.MOVE_WIDGET,
+      EDIT_WIDGET_ACTIONS.FINISH_MOVING_WIDGET,
+      TOGGLE_SHOW_ONLY_WIDGETS,
+      WIDGETS_SCREEN_MODE_ACTIONS.AVAILABLE_WIDGETS_INFO_LOADED,
+    ],
+    needRebuildTreeData,
   );
 }
 
 function* watchSearchTextWithDebounce() {
   yield debounce(500, CHANGE_COMPONENT_TREE_SEARCH_TEXT, searchTextUpdated);
 }
-
 
 export default function* rootSaga() {
   yield all([
