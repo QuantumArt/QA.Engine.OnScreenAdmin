@@ -8,11 +8,13 @@ function MutationWatcher(store) {
     : undefined;
   if (targetNode) {
     const config = { attributes: true, childList: true, subtree: true };
-    const observer = new MutationObserver((mutationList) => {
-      if (mutationList.some(m => m.target !== targetNode)) {
-        store.dispatch(requestComponentsListUpdate());
-      }
-    });
+    const observer = new MutationObserver(
+      _.debounce((mutationList) => {
+        if (mutationList.some(m => m.target !== targetNode)) {
+          store.dispatch(requestComponentsListUpdate());
+        }
+      }, 1000),
+    );
     observer.observe(targetNode, config);
   } else {
     const mutationCallback = (summaries) => {

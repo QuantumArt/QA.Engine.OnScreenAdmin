@@ -99,8 +99,8 @@ const constructElement = (
 function getCords(node) {
   const postion = node.getBoundingClientRect();
   return {
-    top: postion.top,
-    left: postion.left,
+    top: postion.top + window.scrollY,
+    left: postion.left + window.scrollX,
     width: postion.width,
     height: postion.height,
   };
