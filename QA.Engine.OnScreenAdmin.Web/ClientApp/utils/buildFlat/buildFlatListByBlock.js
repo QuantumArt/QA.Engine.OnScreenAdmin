@@ -11,6 +11,19 @@ const isArticle = val => val === articleKey;
 
 const isElement = val => isZone(val) || isWidget(val) || isArticle(val);
 
+const getIndexComponent = (item) => {
+  switch (item.type) {
+    case ELEMENT_TYPE.WIDGET:
+      return `${item.type}__${item.properties.widgetId}`;
+    case ELEMENT_TYPE.ZONE:
+      return `${item.type}__${item.properties.zoneName}__${item.properties.parentAbstractItemId}`;
+    case ELEMENT_TYPE.ARTICLE:
+      return `${item.type}__${item.properties.articleId}`;
+    default:
+      return item.onScreenId;
+  }
+};
+
 const getElementType = (val) => {
   if (isZone(val)) {
     return ELEMENT_TYPE.ZONE;
@@ -120,16 +133,14 @@ export default function getWidgetBlock() {
     }
 
     const type = getElementType(infoType);
-    const onScreenId = _.uniqueId(type);
     const el = constructElement(
       type,
       node,
-      onScreenId,
+      _.uniqueId(type),
       parentOnScreenId,
       nestLevel,
     );
 
-    hashMap[el.onScreenId] = el;
     if (type === ELEMENT_TYPE.ZONE) {
       if (el.nestLevel === 1) {
         el.properties.parentAbstractItemId = el.properties.isGlobal
@@ -142,11 +153,15 @@ export default function getWidgetBlock() {
     }
 
     el.properties.componentCoords = getCords(node, el);
+
+    el.onScreenId = getIndexComponent(el);
+    hashMap[el.onScreenId] = el;
+
     list.push(el);
 
     const collection = node.children;
     for (let i = 0; i < collection.length; i += 1) {
-      mapEl(collection[i], onScreenId, nestLevel + 1);
+      mapEl(collection[i], el.onScreenId, nestLevel + 1);
     }
   };
 
