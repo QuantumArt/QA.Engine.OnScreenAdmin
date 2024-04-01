@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
@@ -9,6 +10,7 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
 {
     public class QpAuthHandler : AuthenticationHandler<QpAuthOptions>
     {
+        private static readonly string AccessTokenCookieName = "qa_onscreen_token";
         readonly Quantumart.QPublishing.Authentication.IAuthenticationService _authenticationService;
 
         public QpAuthHandler(Quantumart.QPublishing.Authentication.IAuthenticationService authenticationService, IOptionsMonitor<QpAuthOptions> options, ILoggerFactory logger)
@@ -27,33 +29,61 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
                 return AuthenticateResult.Success(new AuthenticationTicket(principal, QpAuthDefaults.AuthenticationScheme));
             }
 
-            var accessToken = GetAccessToken();
-            if (accessToken == null)
-            {
-                return AuthenticateResult.NoResult();
-            }
-
             try
             {
-                var authToken = _authenticationService.Authenticate(new Guid(accessToken), Options.Settings.ApplicationNameInQp);
-                authToken = authToken ?? _authenticationService.Authenticate(accessToken, Options.Settings.TokenLifeTime,
-                    Options.Settings.ApplicationNameInQp);
-                if (authToken == null)
+                var accessToken = GetAccessToken();
+                if (accessToken != null)
                 {
-                    return AuthenticateResult.NoResult();
+                    var authToken = _authenticationService.Authenticate(new Guid(accessToken), Options.Settings.ApplicationNameInQp);
+                    if (authToken != null)
+                    {
+                        var principal = CreatePrincipal(authToken.UserId, authToken.ExpirationDate);
+                        return AuthenticateResult.Success(new AuthenticationTicket(principal, QpAuthDefaults.AuthenticationScheme));
+                    }
                 }
-                var principal = CreatePrincipal(authToken.UserId, authToken.ExpirationDate);
-                return AuthenticateResult.Success(new AuthenticationTicket(principal, QpAuthDefaults.AuthenticationScheme));
+
+                var backendSid = GetBackendSid();
+                if (backendSid != null)
+                {
+                    var newAuthToken = _authenticationService.Authenticate(backendSid, Options.Settings.TokenLifeTime, Options.Settings.ApplicationNameInQp);
+                    if (newAuthToken != null)
+                    {
+                        SaveAccessToken(newAuthToken);
+                        var principal = CreatePrincipal(newAuthToken.UserId, newAuthToken.ExpirationDate);
+                        return AuthenticateResult.Success(new AuthenticationTicket(principal, QpAuthDefaults.AuthenticationScheme));
+                    }
+                }
+
+                return AuthenticateResult.NoResult();
+
             }
             catch (Exception ex)
             {
                 return AuthenticateResult.Fail(ex);
             }
+
+        }
+
+        private string GetBackendSid()
+        {
+            return Request.Headers["X-QP8-Access-Token"];
         }
 
         private string GetAccessToken()
         {
-            return Request.Headers["X-QP8-Access-Token"];
+            return Request.Cookies[AccessTokenCookieName];
+        }
+
+        private void SaveAccessToken(Quantumart.QPublishing.Authentication.AuthenticationToken token)
+        {
+            var cookieBuilder = new CookieBuilder
+            {
+                Expiration = Options.Settings.TokenLifeTime,
+                SecurePolicy = CookieSecurePolicy.SameAsRequest,
+                SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax
+            };
+
+            Response.Cookies.Append(AccessTokenCookieName, token.Token.ToString(), cookieBuilder.Build(Context));
         }
 
         private ClaimsPrincipal CreatePrincipal(int userId, DateTime expiration)

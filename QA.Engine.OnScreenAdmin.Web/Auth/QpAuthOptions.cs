@@ -17,6 +17,6 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
     {
         public bool WorkAsAdministrator { get; set; }
         public string ApplicationNameInQp { get; set; }
-        public TimeSpan TokenLifeTime { get; set; }
+        public TimeSpan TokenLifeTime { get; set; } = TimeSpan.FromMinutes(30);
     }
 }
