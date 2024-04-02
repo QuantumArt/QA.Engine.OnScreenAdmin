@@ -54,7 +54,7 @@ const mapProperties = (node, type) => {
   const propertiesObj = {};
   switch (type) {
     case ELEMENT_TYPE.WIDGET:
-      propertiesObj.widgetId = Number(node.getAttribute('data-id'));
+      propertiesObj.widgetId = parseInt(node.getAttribute('data-id'), 10);
       propertiesObj.alias = node.getAttribute('data-alias');
       propertiesObj.title = node.getAttribute('data-title');
       propertiesObj.type = node.getAttribute('data-type');
@@ -63,13 +63,13 @@ const mapProperties = (node, type) => {
       break;
     case ELEMENT_TYPE.ZONE:
       propertiesObj.zoneName = node.getAttribute('data-name');
-      propertiesObj.isRecursive = node.getAttribute('data-isrecursive');
-      propertiesObj.isGlobal = node.getAttribute('data-isglobal');
+      propertiesObj.isRecursive = node.getAttribute('data-isrecursive') === 'true';
+      propertiesObj.isGlobal = node.getAttribute('data-isglobal') === 'true';
       break;
     case ELEMENT_TYPE.ARTICLE:
-      propertiesObj.articleId = Number(node.getAttribute('data-id'));
+      propertiesObj.articleId = parseInt(node.getAttribute('data-id'), 10);
       propertiesObj.title = node.getAttribute('data-title');
-      propertiesObj.contentId = Number(node.getAttribute('data-contentid'));
+      propertiesObj.contentId = parseInt(node.getAttribute('data-contentid'), 10);
       propertiesObj.published = node.getAttribute('data-published');
       break;
     default:
