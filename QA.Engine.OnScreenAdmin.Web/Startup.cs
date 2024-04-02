@@ -112,12 +112,15 @@ namespace QA.DotNetCore.OnScreenAdmin.Web
 
             services.AddHealthChecks();
 
+            string[] allowedDomainArray = Configuration.GetSection("AllowedDomains").Get<string[]>() ?? Array.Empty<string>();
             services.AddCors(options =>
             {
                 options.AddPolicy("CorsPolicy",
-                    builder => builder.AllowAnyOrigin()
+                    builder => builder.WithOrigins(allowedDomainArray)
+                        .SetIsOriginAllowedToAllowWildcardSubdomains()
                         .AllowAnyMethod()
                         .AllowAnyHeader()
+                        .AllowCredentials()
                     );
             });
         }

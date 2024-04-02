@@ -76,14 +76,17 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
 
         private void SaveAccessToken(Quantumart.QPublishing.Authentication.AuthenticationToken token)
         {
-            var cookieBuilder = new CookieBuilder
-            {
-                Expiration = Options.Settings.TokenLifeTime,
-                SecurePolicy = CookieSecurePolicy.SameAsRequest,
-                SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax
-            };
-
-            Response.Cookies.Append(AccessTokenCookieName, token.Token.ToString(), cookieBuilder.Build(Context));
+            Response.Cookies.Append(
+                AccessTokenCookieName,
+                token.Token.ToString(),
+                new CookieOptions
+                {
+                    HttpOnly = true,
+                    IsEssential = true,
+                    Expires = DateTime.SpecifyKind(token.ExpirationDate, DateTimeKind.Utc),
+                    Secure = Options.Settings.CrossDomainAuthentication,
+                    SameSite = Options.Settings.CrossDomainAuthentication ? SameSiteMode.None : SameSiteMode.Lax,
+                });
         }
 
         private ClaimsPrincipal CreatePrincipal(int userId, DateTime expiration)
