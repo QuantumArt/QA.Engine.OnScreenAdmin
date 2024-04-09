@@ -23,6 +23,7 @@ using Microsoft.OpenApi.Models;
 using QA.DotNetCore.Caching.Configuration;
 using QA.DotNetCore.Engine.Persistent.Configuration;
 using QP.ConfigurationService.Models;
+using QA.Engine.OnScreenAdmin.Web.Auth;
 
 namespace QA.DotNetCore.OnScreenAdmin.Web
 {
@@ -112,14 +113,14 @@ namespace QA.DotNetCore.OnScreenAdmin.Web
 
             services.AddHealthChecks();
 
-            string[] allowedDomainArray = Configuration.GetSection("AllowedDomains").Get<string[]>() ?? Array.Empty<string>();
+            var corsSettings = Configuration.GetSection("CorsSettings").Get<CorsSettings>();
             services.AddCors(options =>
             {
                 options.AddPolicy("CorsPolicy",
-                    builder => builder.WithOrigins(allowedDomainArray)
+                    builder => builder.WithOrigins(corsSettings.AllowedDomains)
                         .SetIsOriginAllowedToAllowWildcardSubdomains()
+                        .WithHeaders(corsSettings.AllowedHeaders)
                         .AllowAnyMethod()
-                        .AllowAnyHeader()
                         .AllowCredentials()
                     );
             });

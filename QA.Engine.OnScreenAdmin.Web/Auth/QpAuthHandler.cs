@@ -66,7 +66,11 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
 
         private string GetBackendSid()
         {
-            return Request.Headers["X-QP8-Access-Token"];
+            if(Request.Headers.TryGetValue("X-QP8-Access-Token", out var token) && !token.ToString().Equals("undefined", StringComparison.OrdinalIgnoreCase))
+                return token;
+            else
+                return Request.Query["backend_sid"];
+
         }
 
         private string GetAccessToken()
