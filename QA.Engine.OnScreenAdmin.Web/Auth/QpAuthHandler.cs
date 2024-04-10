@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using NLog;
 using System;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -12,6 +13,7 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
     {
         private static readonly string AccessTokenCookieName = "qa_onscreen_token";
         readonly Quantumart.QPublishing.Authentication.IAuthenticationService _authenticationService;
+        private readonly NLog.ILogger _logger = LogManager.GetCurrentClassLogger();
 
         public QpAuthHandler(Quantumart.QPublishing.Authentication.IAuthenticationService authenticationService, IOptionsMonitor<QpAuthOptions> options, ILoggerFactory logger)
             : base(options, logger, null, null)
@@ -23,7 +25,8 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
         {
             if (Options.Settings.WorkAsAdministrator)
             {
-                this.Logger.LogInformation("Working as administrator");
+                _logger.Info("Working as administrator");
+                _logger.Info("Working as administrator");
                 //если опция WorkAsAdministrator включена, значит аутентификация по токену отключена
                 //аутентифицируемся как админ
                 var principal = CreatePrincipal(1, DateTime.Now.AddDays(1));
@@ -33,11 +36,11 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
             try
             {
                 var accessToken = GetAccessToken();
-                this.Logger.LogInformation("{accessToken} = {accessTokenValue}", nameof(accessToken), accessToken);
+                _logger.Info("{accessToken} = {accessTokenValue}", nameof(accessToken), accessToken);
                 if (accessToken != null)
                 {
                     var authToken = _authenticationService.Authenticate(new Guid(accessToken), Options.Settings.ApplicationNameInQp);
-                    this.Logger.LogInformation("{authToken} = {token}", nameof(authToken), authToken?.Token);
+                    _logger.Info("{authToken} = {token}", nameof(authToken), authToken?.Token);
                     if (authToken != null)
                     {
                         var principal = CreatePrincipal(authToken.UserId, authToken.ExpirationDate);
@@ -46,11 +49,11 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
                 }
 
                 var backendSid = GetBackendSid();
-                this.Logger.LogInformation("{backendSid} = {backendSidValue}", nameof(backendSid), backendSid);
+                _logger.Info("{backendSid} = {backendSidValue}", nameof(backendSid), backendSid);
                 if (backendSid != null)
                 {
                     var newAuthToken = _authenticationService.Authenticate(backendSid, Options.Settings.TokenLifeTime, Options.Settings.ApplicationNameInQp);
-                    this.Logger.LogInformation("{newAuthToken} = {newAuthTokenValue}", nameof(newAuthToken), newAuthToken);
+                    _logger.Info("{newAuthToken} = {newAuthTokenValue}", nameof(newAuthToken), newAuthToken);
                     if (newAuthToken != null)
                     {
                         SaveAccessToken(newAuthToken);
