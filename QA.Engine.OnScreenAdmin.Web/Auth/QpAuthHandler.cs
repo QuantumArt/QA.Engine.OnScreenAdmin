@@ -23,6 +23,7 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
         {
             if (Options.Settings.WorkAsAdministrator)
             {
+                this.Logger.LogInformation("Working as administrator");
                 //если опция WorkAsAdministrator включена, значит аутентификация по токену отключена
                 //аутентифицируемся как админ
                 var principal = CreatePrincipal(1, DateTime.Now.AddDays(1));
@@ -32,9 +33,11 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
             try
             {
                 var accessToken = GetAccessToken();
+                this.Logger.LogInformation("{accessToken} = {accessTokenValue}", nameof(accessToken), accessToken);
                 if (accessToken != null)
                 {
                     var authToken = _authenticationService.Authenticate(new Guid(accessToken), Options.Settings.ApplicationNameInQp);
+                    this.Logger.LogInformation("{authToken} = {token}", nameof(authToken), authToken?.Token);
                     if (authToken != null)
                     {
                         var principal = CreatePrincipal(authToken.UserId, authToken.ExpirationDate);
@@ -43,9 +46,11 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
                 }
 
                 var backendSid = GetBackendSid();
+                this.Logger.LogInformation("{backendSid} = {backendSidValue}", nameof(backendSid), backendSid);
                 if (backendSid != null)
                 {
                     var newAuthToken = _authenticationService.Authenticate(backendSid, Options.Settings.TokenLifeTime, Options.Settings.ApplicationNameInQp);
+                    this.Logger.LogInformation("{newAuthToken} = {newAuthTokenValue}", nameof(newAuthToken), newAuthToken);
                     if (newAuthToken != null)
                     {
                         SaveAccessToken(newAuthToken);
@@ -55,13 +60,11 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
                 }
 
                 return AuthenticateResult.NoResult();
-
             }
             catch (Exception ex)
             {
                 return AuthenticateResult.Fail(ex);
             }
-
         }
 
         private string GetBackendSid()
@@ -70,7 +73,6 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
                 return token;
             else
                 return Request.Query["backend_sid"];
-
         }
 
         private string GetAccessToken()

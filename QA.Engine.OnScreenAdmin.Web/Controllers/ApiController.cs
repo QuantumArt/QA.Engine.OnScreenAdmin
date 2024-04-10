@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using QA.DotNetCore.Caching.Interfaces;
 using QA.DotNetCore.Engine.Persistent.Interfaces;
 using QA.DotNetCore.Engine.Persistent.Interfaces.Data;
@@ -26,6 +27,7 @@ namespace QA.Engine.OnScreenAdmin.Web.Controllers
         IQpUrlResolver _qpUrlResolver;
         ICacheProvider _cacheProvider;
         IQpContentCacheTagNamingProvider _qpContentCacheTagNamingProvider;
+        private readonly ILogger<ApiController> _logger;
 
         public ApiController(IMetaInfoRepository metaInfoRepository,
             IItemDefinitionRepository itemDefinitionRepository,
@@ -33,7 +35,8 @@ namespace QA.Engine.OnScreenAdmin.Web.Controllers
             IAbTestRepository abTestRepository,
             IQpUrlResolver qpUrlResolver,
             ICacheProvider cacheProvider,
-            IQpContentCacheTagNamingProvider qpContentCacheTagNamingProvider)
+            IQpContentCacheTagNamingProvider qpContentCacheTagNamingProvider,
+            ILogger<ApiController> logger)
         {
             _metaInfoRepository = metaInfoRepository;
             _itemDefinitionRepository = itemDefinitionRepository;
@@ -42,6 +45,7 @@ namespace QA.Engine.OnScreenAdmin.Web.Controllers
             _abTestRepository = abTestRepository;
             _cacheProvider = cacheProvider;
             _qpContentCacheTagNamingProvider = qpContentCacheTagNamingProvider;
+            _logger = logger;
         }
 
         [HttpGet("meta")]
@@ -62,6 +66,7 @@ namespace QA.Engine.OnScreenAdmin.Web.Controllers
         {
             try
             {
+                _logger.LogInformation("{MethodName} is starting", nameof(AvailableWidgets));
                 var content = _metaInfoRepository.GetContent("QPDiscriminator", siteId);
                 if (content == null)
                     return ApiResult.Error(Response, $"Not found QPDiscriminator content in site {siteId}");
@@ -92,21 +97,22 @@ namespace QA.Engine.OnScreenAdmin.Web.Controllers
             }
         }
 
-
-
         [HttpPost("moveWidget")]
         public ApiResult MoveWidget(MoveComponentChange[] changes)
         {
             try
             {
+                _logger.LogInformation("{MethodName} is starting", nameof(MoveWidget));
                 if (changes == null || changes.Length == 0)
                 {
+                    _logger.LogInformation("{MethodName} : {ParamName} is {ParamValue}", nameof(MoveWidget), nameof(changes), changes == null ? "null" : "empty");
                     return ApiResult.Success();
                 }
                 var updates = new List<Dictionary<string, string>>();
                 // предполагаем, что все изменения идут в AbstractItem
                 //получим id контента (это должен быть AbstractItem)
                 var contentId = _dbConnector.GetContentIdForItem(changes[0].AbstractItemId);
+                _logger.LogInformation("{MethodName} : {contentId} = {contentIdValue}", nameof(MoveWidget), nameof(contentId), contentId);
 
                 if (contentId == 0)
                     return ApiResult.Error(Response, $"Not found content with article {changes[0].AbstractItemId}");
@@ -119,13 +125,12 @@ namespace QA.Engine.OnScreenAdmin.Web.Controllers
                 var zoneNameField = _metaInfoRepository.GetContentAttributeByNetName(contentId, "ZoneName");
                 if (zoneNameField == null)
                     return ApiResult.Error(Response, $"Field with netname 'ZoneName' not found in content {contentId}");
-
                 var orderField = _metaInfoRepository.GetContentAttributeByNetName(contentId, "IndexOrder");
                 if (orderField == null)
                     return ApiResult.Error(Response, $"Field with netname 'IndexOrder' not found in content {contentId}");
+
                 foreach (var change in changes)
                 {
-
                     var update = new Dictionary<string, string>
                     {
                         {SystemColumnNames.Id, change.AbstractItemId.ToString()}
@@ -142,15 +147,18 @@ namespace QA.Engine.OnScreenAdmin.Web.Controllers
 
                     updates.Add(update);
                 }
+                _logger.LogInformation("{MethodName} : {updates} = {@updatesValue}", nameof(MoveWidget), nameof(updates), updates);
 
+                int userId = GetUserId();
+                _logger.LogInformation("{MethodName} : {userId} = {userIdValue}", nameof(MoveWidget), nameof(userId), userId);
 
-
-                _dbConnector.MassUpdate(contentId, updates, GetUserId());
-
+                _logger.LogInformation("{MethodName} : Begining mass update", nameof(MoveWidget));
+                _dbConnector.MassUpdate(contentId, updates, userId);
                 return ApiResult.Success();
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "{MethodName} : caught exception {exceptionMessage}", nameof(MoveWidget), ex.Message);
                 return ApiResult.Error(Response, ex.Message);
             }
         }
