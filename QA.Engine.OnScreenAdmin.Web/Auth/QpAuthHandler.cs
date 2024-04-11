@@ -23,6 +23,9 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
 
         protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
         {
+            _logger.Info("HandleAuthenticateAsync: backendSid query={sid}, x-qp8-access-token header={header}, qa_onscreen_token cookie={cookie}",
+                Request.Query["backend_sid"], Request.Headers["X-QP8-Access-Token"], Request.Cookies[AccessTokenCookieName]);
+
             if (Options.Settings.WorkAsAdministrator)
             {
                 _logger.Info("Working as administrator");
@@ -79,7 +82,7 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
 
         private string GetAccessToken()
         {
-            return Request.Cookies[AccessTokenCookieName];
+            return Request.Cookies[AccessTokenCookieName] ?? Request.Headers["X-QP8-Access-Token"];
         }
 
         private void SaveAccessToken(Quantumart.QPublishing.Authentication.AuthenticationToken token)
