@@ -19,6 +19,7 @@ using Quantumart.QPublishing.Database;
 using System;
 using System.Collections.Generic;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi.Models;
 using QA.DotNetCore.Caching.Configuration;
 using QA.DotNetCore.Engine.Persistent.Configuration;
@@ -32,12 +33,15 @@ namespace QA.DotNetCore.OnScreenAdmin.Web
         const string SWAGGER_VERSION = "v1";
         const string SWAGGER_TITLE = "OnScreen Web Api";
 
-        public Startup(IConfiguration configuration)
+        public Startup(IConfiguration configuration, ILoggerFactory loggerFactory)
         {
             Configuration = configuration;
+            LoggerFactory = loggerFactory;
         }
 
         public IConfiguration Configuration { get; }
+
+        public ILoggerFactory LoggerFactory { get; }
 
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
@@ -127,7 +131,7 @@ namespace QA.DotNetCore.OnScreenAdmin.Web
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory)
         {
             if (env.IsDevelopment())
             {
@@ -164,6 +168,8 @@ namespace QA.DotNetCore.OnScreenAdmin.Web
             {
                 o.SwaggerEndpoint("/swagger/v1/swagger.json", $"{SWAGGER_TITLE} {SWAGGER_VERSION}");
             });
+
+            LoggerFactory.CreateLogger(GetType()).LogInformation("WP.OnScreen started");
         }
     }
 }
