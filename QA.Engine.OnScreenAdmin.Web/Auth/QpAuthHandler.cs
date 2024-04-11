@@ -26,7 +26,6 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
             if (Options.Settings.WorkAsAdministrator)
             {
                 _logger.Info("Working as administrator");
-                _logger.Info("Working as administrator");
                 //если опция WorkAsAdministrator включена, значит аутентификация по токену отключена
                 //аутентифицируемся как админ
                 var principal = CreatePrincipal(1, DateTime.Now.AddDays(1));

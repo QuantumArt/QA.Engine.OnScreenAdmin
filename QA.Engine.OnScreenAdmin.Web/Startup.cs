@@ -121,8 +121,7 @@ namespace QA.DotNetCore.OnScreenAdmin.Web
             services.AddCors(options =>
             {
                 options.AddPolicy("CorsPolicy",
-                    builder => builder.WithOrigins(corsSettings.AllowedDomains)
-                        .SetIsOriginAllowedToAllowWildcardSubdomains()
+                    builder => builder.SetIsOriginAllowed(origin => true)
                         .WithHeaders(corsSettings.AllowedHeaders)
                         .AllowAnyMethod()
                         .AllowCredentials()
