@@ -18,7 +18,6 @@ namespace QA.DotNetCore.OnScreenAdmin.Web
 
         public static IWebHost BuildWebHost(string[] args) =>
             WebHost.CreateDefaultBuilder(args)
-                .UseStartup<Startup>()
                 .ConfigureLogging((hostingContext, logging) =>
                 {
                     logging.ClearProviders();
@@ -30,11 +29,8 @@ namespace QA.DotNetCore.OnScreenAdmin.Web
                         logging.AddDebug();
                     }
                 })
-                .UseNLog()  // NLog: setup NLog for Dependency injection
-                .ConfigureAppConfiguration((hostingContext, config) =>
-                {
-                    config.AddEnvironmentVariables();
-                })
+                .UseNLog()
+                .UseStartup<Startup>()
                 .Build();
     }
 }

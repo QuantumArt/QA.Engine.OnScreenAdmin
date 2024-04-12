@@ -92,8 +92,6 @@ namespace QA.Engine.OnScreenAdmin.Web.Controllers
             }
         }
 
-
-
         [HttpPost("moveWidget")]
         public ApiResult MoveWidget(MoveComponentChange[] changes)
         {
@@ -119,13 +117,12 @@ namespace QA.Engine.OnScreenAdmin.Web.Controllers
                 var zoneNameField = _metaInfoRepository.GetContentAttributeByNetName(contentId, "ZoneName");
                 if (zoneNameField == null)
                     return ApiResult.Error(Response, $"Field with netname 'ZoneName' not found in content {contentId}");
-
                 var orderField = _metaInfoRepository.GetContentAttributeByNetName(contentId, "IndexOrder");
                 if (orderField == null)
                     return ApiResult.Error(Response, $"Field with netname 'IndexOrder' not found in content {contentId}");
+
                 foreach (var change in changes)
                 {
-
                     var update = new Dictionary<string, string>
                     {
                         {SystemColumnNames.Id, change.AbstractItemId.ToString()}
@@ -143,10 +140,7 @@ namespace QA.Engine.OnScreenAdmin.Web.Controllers
                     updates.Add(update);
                 }
 
-
-
                 _dbConnector.MassUpdate(contentId, updates, GetUserId());
-
                 return ApiResult.Success();
             }
             catch (Exception ex)

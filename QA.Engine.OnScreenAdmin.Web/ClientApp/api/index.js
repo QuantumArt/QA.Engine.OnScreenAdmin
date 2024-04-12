@@ -15,6 +15,7 @@ const axiosConfig = {
     'X-QP8-Access-Token': backendSid || window.onScreenBackendSid,
     'Customer-Code': customerCode,
   },
+  withCredentials: true,
 };
 
 const axiosInstance = () => axios.create(axiosConfig);

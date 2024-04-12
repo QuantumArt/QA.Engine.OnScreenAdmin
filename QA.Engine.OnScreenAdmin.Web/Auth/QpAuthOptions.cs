@@ -9,7 +9,8 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
         {
             WorkAsAdministrator = false,
             ApplicationNameInQp = "onscreen-api",
-            TokenLifeTime = TimeSpan.FromMinutes(30)
+            TokenLifeTime = TimeSpan.FromMinutes(30),
+            CrossDomainAuthentication = false
         };
     }
 
@@ -17,6 +18,7 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
     {
         public bool WorkAsAdministrator { get; set; }
         public string ApplicationNameInQp { get; set; }
-        public TimeSpan TokenLifeTime { get; set; }
+        public TimeSpan TokenLifeTime { get; set; } = TimeSpan.FromMinutes(30);
+        public bool CrossDomainAuthentication { get; set; } = false;
     }
 }

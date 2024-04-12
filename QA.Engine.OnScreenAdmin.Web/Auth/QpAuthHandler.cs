@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System;
@@ -9,6 +10,7 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
 {
     public class QpAuthHandler : AuthenticationHandler<QpAuthOptions>
     {
+        private static readonly string AccessTokenCookieName = "qa_onscreen_token";
         readonly Quantumart.QPublishing.Authentication.IAuthenticationService _authenticationService;
 
         public QpAuthHandler(Quantumart.QPublishing.Authentication.IAuthenticationService authenticationService, IOptionsMonitor<QpAuthOptions> options, ILoggerFactory logger)
@@ -19,6 +21,7 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
 
         protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
         {
+
             if (Options.Settings.WorkAsAdministrator)
             {
                 //если опция WorkAsAdministrator включена, значит аутентификация по токену отключена
@@ -27,23 +30,32 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
                 return AuthenticateResult.Success(new AuthenticationTicket(principal, QpAuthDefaults.AuthenticationScheme));
             }
 
-            var accessToken = GetAccessToken();
-            if (accessToken == null)
-            {
-                return AuthenticateResult.NoResult();
-            }
-
             try
             {
-                var authToken = _authenticationService.Authenticate(new Guid(accessToken), Options.Settings.ApplicationNameInQp);
-                authToken = authToken ?? _authenticationService.Authenticate(accessToken, Options.Settings.TokenLifeTime,
-                    Options.Settings.ApplicationNameInQp);
-                if (authToken == null)
+                var accessToken = GetAccessToken();
+                if (accessToken != null)
                 {
-                    return AuthenticateResult.NoResult();
+                    var authToken = _authenticationService.Authenticate(new Guid(accessToken), Options.Settings.ApplicationNameInQp);
+                    if (authToken != null)
+                    {
+                        var principal = CreatePrincipal(authToken.UserId, authToken.ExpirationDate);
+                        return AuthenticateResult.Success(new AuthenticationTicket(principal, QpAuthDefaults.AuthenticationScheme));
+                    }
                 }
-                var principal = CreatePrincipal(authToken.UserId, authToken.ExpirationDate);
-                return AuthenticateResult.Success(new AuthenticationTicket(principal, QpAuthDefaults.AuthenticationScheme));
+
+                var backendSid = GetBackendSid();
+                if (backendSid != null)
+                {
+                    var newAuthToken = _authenticationService.Authenticate(backendSid, Options.Settings.TokenLifeTime, Options.Settings.ApplicationNameInQp);
+                    if (newAuthToken != null)
+                    {
+                        SaveAccessToken(newAuthToken);
+                        var principal = CreatePrincipal(newAuthToken.UserId, newAuthToken.ExpirationDate);
+                        return AuthenticateResult.Success(new AuthenticationTicket(principal, QpAuthDefaults.AuthenticationScheme));
+                    }
+                }
+
+                return AuthenticateResult.NoResult();
             }
             catch (Exception ex)
             {
@@ -51,9 +63,32 @@ namespace QA.DotNetCore.OnScreenAdmin.Web.Auth
             }
         }
 
+        private string GetBackendSid()
+        {
+            if(Request.Headers.TryGetValue("X-QP8-Access-Token", out var token) && !token.ToString().Equals("undefined", StringComparison.OrdinalIgnoreCase))
+                return token;
+            else
+                return Request.Query["backend_sid"];
+        }
+
         private string GetAccessToken()
         {
-            return Request.Headers["X-QP8-Access-Token"];
+            return Request.Cookies[AccessTokenCookieName] ?? Request.Headers["X-QP8-Access-Token"];
+        }
+
+        private void SaveAccessToken(Quantumart.QPublishing.Authentication.AuthenticationToken token)
+        {
+            Response.Cookies.Append(
+                AccessTokenCookieName,
+                token.Token.ToString(),
+                new CookieOptions
+                {
+                    HttpOnly = true,
+                    IsEssential = true,
+                    Expires = DateTime.SpecifyKind(token.ExpirationDate, DateTimeKind.Utc),
+                    Secure = Options.Settings.CrossDomainAuthentication,
+                    SameSite = Options.Settings.CrossDomainAuthentication ? SameSiteMode.None : SameSiteMode.Lax,
+                });
         }
 
         private ClaimsPrincipal CreatePrincipal(int userId, DateTime expiration)
