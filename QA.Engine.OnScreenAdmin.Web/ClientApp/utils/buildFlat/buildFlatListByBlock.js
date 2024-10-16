@@ -110,7 +110,10 @@ const constructElement = (
 });
 
 function getCords(node) {
-  const postion = node.getBoundingClientRect();
+  const range = document.createRange();
+  range.setStartBefore(node);
+  range.setEndAfter(node);
+  const postion = range.getBoundingClientRect();
   return {
     top: postion.top + window.scrollY,
     left: postion.left + window.scrollX,
@@ -152,7 +155,7 @@ export default function getWidgetBlock() {
       }
     }
 
-    el.properties.componentCoords = getCords(node, el);
+    el.properties.componentCoords = getCords(node);
 
     el.onScreenId = getIndexComponent(el);
     hashMap[el.onScreenId] = el;
