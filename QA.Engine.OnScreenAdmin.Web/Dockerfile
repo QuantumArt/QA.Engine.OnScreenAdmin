@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:6.0 AS build-env
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build-env
 LABEL stage=intermediate
 
 RUN curl -sL https://deb.nodesource.com/setup_16.x |  bash - && \
@@ -20,10 +20,10 @@ COPY . .
 WORKDIR /src/QA.Engine.OnScreenAdmin.Web
 RUN dotnet publish "QA.Engine.OnScreenAdmin.Web.csproj" -c Release -o /app/out
 
-FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
 ARG SERVICE_VERSION=0.0.0
 ENV ServiceVersion=${SERVICE_VERSION}
 WORKDIR /app
 COPY --from=build-env /app/out .
 EXPOSE 80
-ENTRYPOINT ["dotnet", "QA.Engine.OnScreenAdmin.Web.dll"]
+ENTRYPOINT ["dotnet", "QA.Engine.OnScreenAdmin.Web.dll", "--urls", "http://*:80"]
