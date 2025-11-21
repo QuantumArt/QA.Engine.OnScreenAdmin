@@ -1,30 +1,27 @@
+using System;
+using System.Collections.Generic;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using QA.DotNetCore.Caching;
-using QA.DotNetCore.Caching.Interfaces;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.OpenApi.Models;
 using QA.DotNetCore.Engine.CacheTags;
 using QA.DotNetCore.Engine.CacheTags.Configuration;
+using QA.DotNetCore.Engine.Persistent.Configuration;
 using QA.DotNetCore.Engine.Persistent.Dapper;
 using QA.DotNetCore.Engine.Persistent.Interfaces;
 using QA.DotNetCore.Engine.QpData.Persistent.Dapper;
 using QA.DotNetCore.Engine.QpData.Replacements;
 using QA.DotNetCore.Engine.QpData.Settings;
 using QA.DotNetCore.OnScreenAdmin.Web.Auth;
+using QA.Engine.OnScreenAdmin.Web.Auth;
+using QP.ConfigurationService.Models;
 using Quantumart.QPublishing.Authentication;
 using Quantumart.QPublishing.Database;
-using System;
-using System.Collections.Generic;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
-using Microsoft.OpenApi.Models;
-using QA.DotNetCore.Caching.Configuration;
-using QA.DotNetCore.Engine.Persistent.Configuration;
-using QP.ConfigurationService.Models;
-using QA.Engine.OnScreenAdmin.Web.Auth;
 
 namespace QA.DotNetCore.OnScreenAdmin.Web
 {
@@ -84,12 +81,19 @@ namespace QA.DotNetCore.OnScreenAdmin.Web
                     DBConnector.ConfigServiceToken = config.Token;
                 }
                 CustomerConfiguration dbConfig = DBConnector.GetCustomerConfiguration(customerCode.ToString()).Result;
-                return new UnitOfWork(dbConfig.ConnectionString, dbConfig.DbType.ToString());
+                return dbConfig != null
+                    ? new UnitOfWork(
+                        dbConfig.ConnectionString,
+                        dbConfig.DbType.ToString(),
+                        sp.GetRequiredService<ILogger<UnitOfWork>>())
+                    : null;
             });
             services.AddScoped<IAbTestRepository, AbTestRepository>();
 
-            var qpUrlResolverCacheSettings = new QpSiteStructureCacheSettings
-                {QpSchemeCachePeriod = new TimeSpan(0, 1, 0)};
+            QpSiteStructureCacheSettings qpUrlResolverCacheSettings = new()
+            {
+                QpSchemeCachePeriod = new TimeSpan(0, 1, 0)
+            };
             services.AddSingleton(typeof(QpSiteStructureCacheSettings), qpUrlResolverCacheSettings);
             services.AddScoped<IQpUrlResolver, QpUrlResolver>();
             services.AddAuthentication(options =>
@@ -108,7 +112,7 @@ namespace QA.DotNetCore.OnScreenAdmin.Web
                     {
                         new QpUserRequirement()
                     },
-                    new[] {QpAuthDefaults.AuthenticationScheme});
+                    new[] { QpAuthDefaults.AuthenticationScheme });
             });
 
             services.AddCacheTagServices()
