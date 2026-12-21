@@ -1,6 +1,6 @@
 import axios from 'axios';
 import qs from 'qs';
-import * as Cookies from 'js-cookie';
+import Cookies from 'js-cookie';
 
 const siteId = window.siteId;
 const baseUrl = window.onScreenAdminBaseUrl;
