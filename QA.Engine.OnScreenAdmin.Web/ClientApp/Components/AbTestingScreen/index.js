@@ -1,5 +1,5 @@
 import React from 'react';
-import { v4 } from 'uuid';
+import { v4 } from 'utils/uuid';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { withStyles } from 'material-ui/styles';

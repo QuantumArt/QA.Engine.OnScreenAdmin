@@ -1,3 +1,4 @@
+using System;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
 using System.IO;
@@ -12,6 +13,8 @@ namespace QA.DotNetCore.OnScreenAdmin.Web
     {
         public static void Main(string[] args)
         {
+            AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+            AppContext.SetSwitch("Npgsql.EnableStoredProcedureCompatMode", true);
             NLog.LogManager.LoadConfiguration("nlog.config");
             BuildWebHost(args).Run();
         }

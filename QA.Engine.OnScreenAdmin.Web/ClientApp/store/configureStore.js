@@ -31,13 +31,6 @@ export default function configureStore() {
 
   store.dispatch({ type: APP_STARTED });
 
-  if (module.hot) {
-    module.hot.accept('../reducers', () => {
-      const nextGlobalReducer = require('../reducers').default;
-      store.replaceReducer(nextGlobalReducer);
-    });
-  }
-
   const persistor = persistStore(store);
   return {
     store,

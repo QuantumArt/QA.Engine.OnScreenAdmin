@@ -1,5 +1,5 @@
 import React, { Fragment } from 'react';
-import { v4 } from 'uuid';
+import { v4 } from 'utils/uuid';
 import PropTypes from 'prop-types';
 import moment from 'moment';
 import { withStyles } from 'material-ui/styles';
